@@ -24,7 +24,8 @@
   ],
   "main": "server/worker.js",
   "vars": {
-    "POLAR_PRODUCT_ID": "2d5d0424-b023-44ec-ae4d-00165bcce0cc"
+    "POLAR_DOWNLOAD_PRODUCT_ID": "2d5d0424-b023-44ec-ae4d-00165bcce0cc",
+    "POLAR_SUPPORT_PRODUCT_ID": "187c6cb2-53f3-41c8-9f37-6bbd07ff4d55"
   },
   "durable_objects": {
     "bindings": [
