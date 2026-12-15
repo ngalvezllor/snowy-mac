@@ -2,7 +2,7 @@
 
 A separate Windows 11 app for the same interactive desktop snow. Click the snowflake near the clock to change the snowfall, choose Glove or Shovel, open Wind, or pause and clear the snow. Choose **Open Snowy…** from that menu for Wallpapers, Decorations, and the Guide. If the snowflake is hidden, look under the up arrow in the system tray.
 
-Snow rests on visible window tops and the bottom taskbar. Windows Search and Start can collect snow when the shell exposes a distinct visible window. The Widgets board and Snap previews can cover the effect while visible without becoming surfaces. Snow and props use a click-through layer with app windows masked out. Windows that are minimized or cloaked on another virtual desktop are ignored.
+Snow rests on visible window tops and the bottom taskbar. Windows Search and Start can collect snow when the shell exposes a distinct visible window. The Widgets board and Snap previews can cover the effect while visible without becoming surfaces. Snow and props use a click-through layer with app windows masked out. Windows that are minimized or cloaked on another virtual desktop are ignored, as are invisible click-through overlays such as NVIDIA's.
 
 The same two original wallpapers, four decoration presets, and pixel art are included. Apply wallpaper to one display or all of them, or import your own images. Use **Edit Scene** to arrange individual props and anchor strings of lights. Explorer icon anchors are opt-in and use read-only accessibility bounds and names to identify shortcuts. Names are hashed locally and the editor only saves the resulting IDs. The walkthrough appears on first use and can be replayed from the Guide.
 
@@ -40,7 +40,7 @@ cd windows
 
 When a newer desktop beta is available, **Update** appears in the snowflake menu and opens the download chooser. Download the installer, choose **Quit Snowy** from the tray, and run the new setup. Your settings and scenes carry over.
 
-For future beta releases, build and scan both EXEs with **Windows desktop setup**, publish the installers and their checksums under `windows-v<four-part-version>` as a prerelease, then update the release link in `website/index.html`, the installer URLs in `website/src/payments.js`, and the version in `website/windows/update.json` together. The feed only announces a newer version after both installers are available.
+For future beta releases, build and scan both EXEs with **Windows desktop setup**, publish the installers and their checksums under `windows-v<four-part-version>` as a prerelease with `--latest=false`, then update the installer URLs in `website/server/downloads.js` and the version in `website/windows/update.json` together and deploy the website. The feed only announces a newer version after both installers are available. Keeping the Windows release off "latest" matters: the Mac DMG link and Sparkle's appcast both resolve through GitHub's latest release.
 
 ## Test the MSIX package
 
