@@ -11,6 +11,8 @@ public final class SnowSimulation {
     public internal(set) var elevatedMeshRanges: [Range<Int>] = []
     public internal(set) var meshRevision: UInt64 = 0
     public var snowfall: Snowfall = .steady
+    /// What falls on the desktop. Kept apart from `snowfall`, which only controls intensity.
+    public var mode: WeatherMode = .snow
     public var reducedMotion = false
     public var particleScale: Float = 1
     public var wind = WindSettings() {
