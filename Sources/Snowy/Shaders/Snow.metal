@@ -1,11 +1,12 @@
 #include <metal_stdlib>
 using namespace metal;
 
-struct FrameUniforms { float2 viewport; float time; float padding; };
+// mode: 0 = snow, 1 = leaves, 2 = blossom, 3 = rain (WeatherMode.shaderCode).
+struct FrameUniforms { float2 viewport; float time; float mode; };
 struct SnowVertex { float2 position; float2 material; };
 struct ParticleInstance { float2 position; float radius; float opacity; };
 struct DriftOut { float4 position [[position]]; float2 material; float2 point; };
-struct FlakeOut { float4 position [[position]]; float2 uv; float opacity; };
+struct FlakeOut { float4 position [[position]]; float2 uv; float opacity; float mode; };
 
 float4 project(float2 point, constant FrameUniforms &frame) {
     return float4(point.x / frame.viewport.x * 2 - 1, 1 - point.y / frame.viewport.y * 2, 0, 1);
@@ -32,7 +33,7 @@ vertex FlakeOut flakeVertex(uint id [[vertex_id]], uint instance [[instance_id]]
     const float2 corners[6] = { {-1,-1}, {1,-1}, {-1,1}, {1,-1}, {1,1}, {-1,1} };
     ParticleInstance p = particles[instance];
     float2 uv = corners[id];
-    return { project(p.position + uv * (p.radius + 0.6), frame), uv, p.opacity };
+    return { project(p.position + uv * (p.radius + 0.6), frame), uv, p.opacity, frame.mode };
 }
 
 fragment half4 flakeFragment(FlakeOut in [[stage_in]]) {

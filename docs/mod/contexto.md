@@ -43,9 +43,11 @@ snowy-mod/
   callbacks (`onSnowfall`, `onWind`, `onTool`...). `DesktopCoordinator` los conecta, guarda `"snowfall"` en
   `UserDefaults` y aplica `snowfall`/`wind`/`tool` a cada display nuevo (líneas ~24-25 y ~257). Un selector de modo
   de clima iría igual: propiedad en el modelo, callback, `UserDefaults` y aplicarlo a los displays nuevos.
-- Metal: `MetalRenderer.swift` rellena `FrameUniforms(viewport:time:padding: 0)` en la línea ~166. `driftFragment`
-  NO recibe `FrameUniforms` (solo `flakeVertex`/`flakeFragment`); para teñir montones por modo hay que pasárselo
-  también al fragment shader o codificar el modo en `SnowVertex.material` (`shade`, `alpha`).
+- Metal: `MetalRenderer.swift` rellena `FrameUniforms(viewport:time:mode:)` (antes `padding`) con
+  `simulation.mode.shaderCode` (0 nieve, 1 hojas, 2 cerezo, 3 lluvia). `Mode` viaja en `FlakeOut` hasta
+  `flakeFragment`. `driftFragment` NO recibe `FrameUniforms` (solo `driftVertex`/`flakeVertex`/`flakeFragment`);
+  para teñir montones por modo hay que pasárselo también al fragment shader o codificar el modo en
+  `SnowVertex.material` (`shade`, `alpha`).
 - `SnowGlobe.swift` es una vista SwiftUI (`Canvas`) del globo de nieve del panel, no un 3D del escritorio.
 
 ## Archivos que NO hemos leído todavía

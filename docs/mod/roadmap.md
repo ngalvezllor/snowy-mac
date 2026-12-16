@@ -4,7 +4,7 @@ Marca con [x] lo terminado. Una tarea por sesión de opencode, en una rama nueva
 
 ## Modos de clima
 - [x] T1 (SnowCore): enum `WeatherMode` (snow, leaves, blossom, rain) y propiedad `mode` en `SnowSimulation`, sin cambiar el comportamiento. Con un test.
-- [ ] T2: pasar el modo a la GPU usando el campo `padding` de `FrameUniforms` (Swift y Metal). Comprobar que el layout sigue igual y que la nieve se ve igual.
+- [x] T2: pasar el modo a la GPU usando el campo `padding` de `FrameUniforms` (Swift y Metal). Comprobar que el layout sigue igual y que la nieve se ve igual.
 - [ ] T3: copos con aspecto de hoja en modo `leaves` (color, forma, rotación) variando por hash de `instance_id`.
 - [ ] T4: montones del color de las hojas en modo `leaves`.
 - [ ] T5: selector de modo en el panel. ANTES hay que leer `PanelView.swift`, `PanelModel.swift` y `MenuBarPanel.swift`.

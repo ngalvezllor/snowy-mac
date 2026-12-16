@@ -2,6 +2,10 @@ import XCTest
 @testable import SnowCore
 
 final class WeatherModeTests: XCTestCase {
+    func testShaderCodesMatchMetal() {
+        XCTAssertEqual(WeatherMode.allCases.map(\.shaderCode), [0, 1, 2, 3])
+    }
+
     func testDefaultModeIsSnow() {
         let simulation = SnowSimulation(size: SIMD2(1000, 800))
         XCTAssertEqual(simulation.mode, .snow)

@@ -7,4 +7,15 @@ public enum WeatherMode: String, CaseIterable, Sendable, Codable {
     case leaves = "leaves"
     case blossom = "blossom"
     case rain = "rain"
+
+    /// Value sent to the shaders through `FrameUniforms.mode` (0 = snow).
+    /// Keep in sync with `Snow.metal`.
+    public var shaderCode: Float {
+        switch self {
+        case .snow: 0
+        case .leaves: 1
+        case .blossom: 2
+        case .rain: 3
+        }
+    }
 }
