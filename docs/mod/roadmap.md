@@ -21,12 +21,40 @@ Marca con [x] lo terminado. Una tarea por sesión de opencode, en una rama nueva
   a 1/30 o 1/60 s) y/o los fps de dibujado, comparando antes/después. Comprobar antes si el cuello de botella
   es el refresco o el render.
 - [ ] Lanzar la nieve hacia arriba al mover una ventana de golpe (idea: `carry` de Snowhush).
-- [ ] Radio de esquina exacto por ventana (hoy 26 fijo en ventanas modernas).
+- [ ] Acumulación de nieve más natural en superficies: estudiar `SnowLayer` de Snowhush (ángulo de reposo,
+  relajación de pendientes, mezcla nieve/hoja/pétalo por columna, deshielo gradual `thaw`, hojas que se marchitan)
+  y portar las ideas a `SnowDrift` de Snowy sin romper la interacción con el ratón (pala/guante), que gusta más.
 - [ ] Opcional: conservar la nieve al cambiar de Space.
+
+## Viento y ambiente
+- [ ] Viento errante automático (`Wind.wandering` de Snowhush): cambia de objetivo cada ~45 s con easing entre
+  fuerzas y direcciones, ráfagas sutiles, semilla fija por lanzamiento para que soplar parecido en todas las pantallas.
+  Puro `SnowCore`, sin Metal, fácil de testear.
+- [ ] Luces de escena (`SceneLight` de Snowhush): tinte según hora del día y color medio de la parte baja del
+  wallpaper; aplicar a `driftFragment`/`flakeFragment` para mejorar el ambiente.
+
+## Fuegos artificiales
+- [ ] Módulo `Fireworks` puro en `SnowCore` (Spark/Shell/Flash, `step(dt:perMinute:midnight:)`, `lights`, `sparkle`),
+  con tests de cadencia, vida, límites y colores deterministas.
+- [ ] Render instanciado de quads en `MetalRenderer`/`Snow.metal` reutilizando el patrón `flakeVertex`/`flakeFragment`.
+  Activar en temporada de fin de año o desde el panel; queda detrás de ventanas, así que no molesta.
+
+## Bolas de nieve (local, sin P2P)
+- [ ] Modo bolas de nieve local: Command-click (o herramienta nueva) lanza una bola que sigue una parábola y, al
+  impactar una ventana o el suelo, deja un montón pequeño de nieve o un salpicado. Sin red, sin P2P, sin privacidad.
+- [ ] Opcional: muñeco de nieve estático en el escritorio (decoración ya existente) que se rompe al recibir bolas
+  y se repara con el tiempo.
 
 ## Extras tipo CozyMac
 - [ ] Leer `SnowGlobe.swift` (ya existe en la 0.12): puede cubrir el globo de nieve.
 - [ ] Muñeco de nieve, quitanieves, árbol con adornos, cabaña, zorro, farol, comedero; guardar lo colocado.
+
+## Pulido y ahorro
+- [ ] Melt / Wither: interruptor "Melt snow" en el panel; deshielo lento por columnas y hojas/pétalos que se
+  marchitan desde los bordes.
+- [ ] Ocultar en capturas (`sharingType = .none`) y pausa al bloquear/dormir pantalla (`PowerMonitor` estilo Snowhush).
+- [ ] Lluvia sin cristal: rayas, salpicaduras, charcos en suelo/Dock y gotas colgando de bordes visibles fuera de
+  la ventana. **No** gotas sobre el cristal (rompería la regla de capa de Snowy).
 
 ## Plantilla de prompt para una tarea
 ```
