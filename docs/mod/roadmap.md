@@ -56,6 +56,14 @@ Marca con [x] lo terminado. Una tarea por sesión de opencode, en una rama nueva
 - [ ] Lluvia sin cristal: rayas, salpicaduras, charcos en suelo/Dock y gotas colgando de bordes visibles fuera de
   la ventana. **No** gotas sobre el cristal (rompería la regla de capa de Snowy).
 
+## Mejora futura (no prioritaria — no implementar de momento)
+- [ ] Representación individual de copos al estilo Snowhush v0.16+: estructura `Flake` privada por copo con
+  posición, velocidad, fallSpeed, size, depth, alpha, soft, phase, swayRate, swayAmount, settles, mass, tint,
+  blown, leaf, kind, water; actualización individual en `advanceFlakes`; conversión a `Sprite` para el render.
+  Más variedad por copo (profundidad, balanceo individual, suavidad) pero requiere cambiar el layout de
+  `ParticleInstance` y el test de layout asociado, además de reescribir la generación/actualización de copos en
+  `SnowCore`. Ver `docs/mod/snowhush-analisis.md` sección 11.
+
 ## Plantilla de prompt para una tarea
 ```
 Tarea T1 del roadmap. Lee docs/mod/modos-de-clima.md.

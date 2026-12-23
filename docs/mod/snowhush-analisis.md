@@ -283,7 +283,28 @@ Snowhush es PolyForm Noncommercial 1.0.0. Si se copia código literalmente, deja
 
 ---
 
-## 11. Prioridad sugerida para Snowy (orden práctico)
+## 11. Nueva en Snowhush (v0.16+): representación individual de copos
+
+En la actualización reciente de Snowhush, los copos de nieve se representan **individualmente** como estructuras `Flake` privadas, una por cada copo en pantalla, en lugar de agruparlos o simplificarlos. Cada `Flake` lleva sus propios campos:
+
+- `position`, `velocity`, `fallSpeed`: cinética individual por copo
+- `size`, `depth`: tamaño y cercanía (afecta escala, velocidad, opacidad)
+- `alpha`, `soft`: opacidad y suavidad/desenfoque de movimiento
+- `phase`, `swayRate`, `swayAmount`: balanceo individual (péndulo)
+- `settles`: si el copo se posa en el suelo o sigue cayendo
+- `mass`, `tint`, `tintAmount`: masa y tinte de color
+- `blown`: dirección de la ráfaga que lo atrapa (0 hasta que ocurre)
+- `leaf`: semilla para forma/color de hoja (0 para nieve)
+- `kind`: modo al que pertenece (snow, autumn, rain, blossom)
+- `water`: para gotas de lluvia que caen del cristal
+
+Cada `Flake` se actualiza individualmente en `advanceFlakes(dt:)`, y al renderizar se convierte en un `Sprite` mediante `writeSprites(into:capacity:)`. Los copos se generan con `makeFlake(kind:y:)` según su tipo (nieve, hoja, pétalo, gota de lluvia), y se eliminan con `swapAt` + `removeLast` cuando salen de la pantalla.
+
+**Diferencia con Snowy:** Snowy usa `SnowParticle` con menos campos y un `ParticleInstance` de 16 bytes (posición, radio, opacidad) enviado a la GPU en un solo buffer. Snowhush lleva más estado por copo en CPU y lo convierte a `Sprite` para el render. Esto permite más variedad por copo (profundidad, balanceo individual, suavidad) pero es más costoso en memoria y ancho de banda de CPU→GPU.
+
+**Conclusión para Snowy:** Es una mejora de calidad visual (más variedad por copo, profundidad, balanceo individual) pero implica cambiar el layout de `ParticleInstance` y el test de layout asociado, además de reescribir la lógica de generación y actualización de copos en `SnowCore`. No es prioritario ahora: Snowy ya tiene `WeatherMode` + `FrameUniforms.mode` y el camino trazado es hojas/pétalos primero. Se anota aquí como posible mejora futura.
+
+## 12. Prioridad sugerida para Snowy (orden práctico)
 
 1. **T3–T4–T6: hojas y pétalos de calidad** copiando las ideas de `LeafShapes`/`curledLeafAt`/`litterAt`:
    - semilla estable por copo, forma procedural con contorno radial, giro/vuelco/curvatura, aleteo vertical y desenfoque de movimiento;
