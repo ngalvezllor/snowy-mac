@@ -36,17 +36,32 @@ snowy-mod/
 - `DesktopScene.swift` decide superficies y cuerpos a partir de las ventanas (radios, Dock, pantalla completa). `DesktopCoordinator.swift` (Snowy) gestiona observadores, estado y visibilidad.
 - Al cambiar de Space se borra la escena (`activeSpaceDidChangeNotification` en DesktopCoordinator), a propósito.
 - Metal: `Sources/Snowy/Shaders/Snow.metal` son 42 líneas (driftVertex/driftFragment, flakeVertex/flakeFragment). `MetalRenderer.swift` lo alimenta.
-- Seguimiento de ventanas: ~2 veces/s en reposo y hasta ~30 en movimiento; dibujado a 30 fps (posible causa del retraso al mover ventanas; sin comprobar).
+- Seguimiento de ventanas: `WindowTracker.refreshIfNeeded` consulta cada 0,10 s arrastrando (10 Hz) y cada 0,5 s en reposo;
+  los iconos del escritorio cada 0,20 s / 1,0 s. Dibujado a ~30 fps (posible causa del retraso al mover ventanas; sin comprobar).
+- Panel (0.12): `PanelView.swift` es SwiftUI. La página de inicio tiene `PanelModule(title: "Snowfall")` con un
+  `ForEach(Snowfall.allCases)` que llama a `model.setSnowfall(...)`. `SnowyPanelModel` publica el estado y expone
+  callbacks (`onSnowfall`, `onWind`, `onTool`...). `DesktopCoordinator` los conecta, guarda `"snowfall"` en
+  `UserDefaults` y aplica `snowfall`/`wind`/`tool` a cada display nuevo (líneas ~24-25 y ~257). Un selector de modo
+  de clima iría igual: propiedad en el modelo, callback, `UserDefaults` y aplicarlo a los displays nuevos.
+- Metal: `MetalRenderer.swift` rellena `FrameUniforms(viewport:time:mode:)` (antes `padding`) con
+  `simulation.mode.shaderCode` (0 nieve, 1 hojas, 2 cerezo, 3 lluvia). `Mode` viaja en `FlakeOut` hasta
+  `flakeFragment`. `driftFragment` NO recibe `FrameUniforms` (solo `driftVertex`/`flakeVertex`/`flakeFragment`);
+  para teñir montones por modo hay que pasárselo también al fragment shader o codificar el modo en
+  `SnowVertex.material` (`shade`, `alpha`).
+- `SnowGlobe.swift` es una vista SwiftUI (`Canvas`) del globo de nieve del panel, no un 3D del escritorio.
 
 ## Archivos que NO hemos leído todavía
 `PanelView.swift`, `MenuBarPanel.swift`, `PanelModel.swift`, `SnowGlobe.swift`, `SnowyMood.swift` (nuevos en 0.12), `GranularSnow.swift`, `GranularContour.swift`,
 `SnowSimulation+Mesh.swift`, `SnowSimulation+Interaction.swift`. Léelos antes de modificar algo que dependa de ellos.
 
 ## Snowhush (referencia): dónde mirar
-- `Sources/Snowhush/SnowSimulation.swift` (muy largo): física; la nieve acompaña a su ventana (capas "ledge"), función `carry` (lanzar nieve al mover hacia arriba) y lluvia sobre cristal (gotas que resbalan).
-- `LeafShapes.swift`: tablas de hojas y pétalos en código Metal dentro de un string Swift. `Blossom.swift` es solo el icono del menú.
-- `WindowTracker.swift`: bandeja del Dock con SkyLight y radio de esquina de cada ventana (también por SkyLight, con valor por defecto si falla).
+- `Sources/Snowhush/SnowSimulation.swift` (muy largo, ~4.600 líneas): física; la nieve acompaña a su ventana (capas "ledge"), función `carry` (da a cada capa un `offset` de deslizamiento/elevación con velocidad, gravedad y adherencia; si la elevación supera `breakLift`, la nieve sale volando) y lluvia sobre cristal (gotas que resbalan).
+- Modos: `enum Mode { snow, autumn, rain, blossom }` con `leafy`/`blend`; al cambiar de modo espera a una ráfaga que vacíe la pantalla (`nextMode`/`modes`). Sus partículas usan un `Sprite` enorme (leaf, turn, flip, rain, petal, streak...) y un único `spriteFragment`; no es copiable tal cual a los structs mínimos de Snowy.
+- `LeafShapes.swift`: tablas enormes de hojas y pétalos digitalizados de fotos (generadas por `scripts/leaves/shapes.py`); mejor reimplementar formas procedurales sencillas. `Blossom.swift` es solo el icono del menú.
+- `WindowTracker.swift`: bandeja del Dock con SkyLight y radio de esquina real de cada ventana (`learnRadii`): `SLSWindowQueryWindows`, `SWSWindowQueryResultCopyWindows`, iterador + `SLSWindowIteratorGetResolvedCornerRadii`, con caché por `CGWindowID` y radio por defecto si falla. En Snowy encaja en `WindowTracker` → record → `DesktopScene.radius(for:)`.
+- Lluvia: `Shaders.swift` tiene `rainAt`, `glassFragment`, `dropDistance`, `filmAt` y salpicaduras. OJO: Snowy dibuja DETRÁS de las ventanas, así que gotas resbalando por el cristal no se verían; solo lo visible en bordes/esquinas o fuera de la ventana.
 - Dibuja por ENCIMA de las ventanas (por eso molesta en pantalla dividida). Snowy no debe copiar eso.
+- Lectura rápida hecha el 16-12-2026: solo se han ojeado `SnowSimulation.swift`, `Shaders.swift`, `LeafShapes.swift`, `WindowTracker.swift` y `OverlayWindow.swift` (grep + fragmentos), no leídos enteros.
 
 ## Problemas conocidos
 - Error de compilación con SDK/`CIContext.h`: actualizar Xcode y bajar el toolchain de Metal (Xcode > Settings > Components).

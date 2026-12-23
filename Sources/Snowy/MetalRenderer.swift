@@ -65,10 +65,11 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
     private var slotIndex = 0
     private var slots: [Slot] = []
 
+    /// Must stay 16 bytes and match `FrameUniforms` in `Snow.metal`.
     private struct FrameUniforms {
         var viewport: SIMD2<Float>
         var time: Float
-        var padding: Float = 0
+        var mode: Float
     }
 
     private struct Slot {
@@ -79,6 +80,7 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
 
     init(context: MetalContext, size: CGSize, menuInset: Float, budget: SimulationBudget,
          seed: UInt64) throws {
+        assert(MemoryLayout<FrameUniforms>.stride == 16 && MemoryLayout<FrameUniforms>.offset(of: \.mode) == 12)
         self.context = context
         self.menuInset = menuInset
         simulation = SnowSimulation(size: SIMD2(Float(size.width), Float(size.height)), budget: budget, seed: seed)
@@ -163,7 +165,9 @@ final class MetalRenderer: NSObject, MTKViewDelegate {
             }
             slots[slotIndex].meshRevision = simulation.meshRevision
         }
-        var uniforms = FrameUniforms(viewport: simulation.size, time: Float(now.truncatingRemainder(dividingBy: 3600)))
+        var uniforms = FrameUniforms(viewport: simulation.size,
+                                     time: Float(now.truncatingRemainder(dividingBy: 3600)),
+                                     mode: simulation.mode.shaderCode)
         encoder.setVertexBytes(&uniforms, length: MemoryLayout<FrameUniforms>.stride, index: 1)
         let top = min(Int(view.drawableSize.height) - 1,
                       max(0, Int(CGFloat(menuInset) * view.drawableSize.height / max(1, view.bounds.height))))

@@ -22,3 +22,8 @@ website/.sites-checkout-*/
 
 windows/**/bin/
 windows/**/obj/
+
+# OpenCode configuration (not part of the Snowy project)
+AGENTS.md
+opencode.json
+.opencode/
